@@ -316,6 +316,10 @@ async function main() {
       console.log('trial', trial.id, i);
       await withTimeout(setupWorld(rcon, trial, attacker, victim), 120000, 'setup ' + trial.id);
       await sleep(400);
+      if (trial.id.includes('elytra')) {
+        await rcon.command('tp attacker 0 30 0');
+        await sleep(60);
+      }
       const trace = { id: trial.id, repeat: i, file: trial.file, sent: [], damage: [], motion: [], errors: [], positions: {} };
       trace.held = [0,1,2,3,4,5,6,7,8].map((i) => {
         const s = attacker.inventory.slots[36 + i];

@@ -16,10 +16,17 @@ const RESULTS_DIR = path.join(__dirname, '..', 'results', RUN_ID);
 const Rcon = require('rcon');
 
 async function rconConnect() {
-  const client = new Rcon({ host: HOST, port: RCON_PORT, password: RCON_PASSWORD });
+  const client = new Rcon(HOST, RCON_PORT, RCON_PASSWORD);
   await client.connect();
   return {
-    command: (cmd) => client.send(cmd),
+    command: (cmd) => new Promise((res) => {
+      try {
+        const out = client.send(cmd);
+        if (out && typeof out.then === 'function') out.then(res, () => res(''));
+        else res(out || '');
+      } catch (e) { res(''); }
+      setTimeout(() => res(''), 2000);
+    }),
     close: () => client.end()
   };
 }

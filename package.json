@@ -9,6 +9,6 @@
   },
   "dependencies": {
     "mineflayer": "4.39.0",
-    "rcon": "2.2.1"
+    "rcon": "1.1.0"
   }
 }

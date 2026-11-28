@@ -92,18 +92,21 @@ async function equipSlot(bot, name, slot) {
   throw new Error('could not equip ' + name + ' into slot ' + slot);
 }
 
-async function equipEnchantedMace(bot, enchant, slot) {
+async function equipMacesByOrder(bot, densitySlot, breachSlot) {
   for (let attempt = 0; attempt < 10; attempt++) {
-    const from = bot.inventory.slots.findIndex((s) => s && s.name === 'mace'
-      && Array.isArray(s.enchantments) && s.enchantments.some((e) => String(e.name).split(':').pop() === enchant.split(':').pop()));
-    if (from >= 0) {
-      try { await bot.moveSlotItem(from, 36 + slot); return; } catch (e) { /* retry */ }
+    const maces = bot.inventory.slots
+      .map((it, i) => (it && it.name === 'mace' ? i : -1))
+      .filter((i) => i >= 0);
+    if (maces.length >= 2) {
+      try {
+        await bot.moveSlotItem(maces[0], 36 + densitySlot);
+        await bot.moveSlotItem(maces[1], 36 + breachSlot);
+        return;
+      } catch (e) { /* retry */ }
     }
     await sleep(150);
   }
-  const maces = bot.inventory.slots.map((it, i) => ({ i, name: it && it.name, enchantments: it && it.enchantments })).filter((x) => x.name === 'mace');
-  console.log('mace debug', JSON.stringify(maces));
-  throw new Error('could not equip mace with ' + enchant);
+  throw new Error('could not equip two maces');
 }
 
 async function setupWorld(rcon, trial, attackerBot, victimBot) {

@@ -27,7 +27,7 @@ jobs:
       - name: Configure RCON
         run: echo "RCON_PASSWORD=lab-$(openssl rand -hex 8)" >> "$GITHUB_ENV"
       - name: Install bots
-        run: npm ci
+        run: npm install
       - name: Prepare server
         run: bash server/setup.sh
       - name: Start server

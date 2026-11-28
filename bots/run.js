@@ -13,68 +13,15 @@ const VERSION = '1.21.11';
 const RUN_ID = process.env.RUN_ID || String(Date.now());
 const RESULTS_DIR = path.join(__dirname, '..', 'results', RUN_ID);
 
-function rconConnect() {
-  return new Promise((resolve, reject) => {
-    const socket = net.connect(RCON_PORT, HOST);
-    let id = 0;
-    const pending = new Map();
-    let authenticated = false;
-    let buf = Buffer.alloc(0);
+const Rcon = require('rcon');
 
-    socket.on('data', (chunk) => {
-      buf = Buffer.concat([buf, chunk]);
-      while (buf.length >= 4) {
-        const len = buf.readInt32LE(0);
-        if (buf.length < 4 + len) break;
-        const body = buf.slice(4, 4 + len);
-        buf = buf.slice(4 + len);
-        const packetId = body.readInt32LE(0);
-        const type = body.readInt32LE(4);
-        const payload = body.slice(8).toString('utf8').replace(/\0+$/, '');
-        if (!authenticated) {
-          authenticated = packetId !== -1;
-          if (!authenticated) return reject(new Error('RCON auth failed'));
-          return resolve(client);
-        }
-        const cb = pending.get(packetId);
-        if (cb) {
-          pending.delete(packetId);
-          cb(payload);
-        }
-      }
-    });
-
-    socket.on('error', reject);
-
-    function send(type, payload) {
-      const body = Buffer.alloc(8 + Buffer.byteLength(payload) + 2);
-      body.writeInt32LE(++id, 0);
-      body.writeInt32LE(type, 4);
-      body.write(payload, 8, 'utf8');
-      const packet = Buffer.alloc(4 + body.length);
-      packet.writeInt32LE(body.length, 0);
-      body.copy(packet, 4);
-      socket.write(packet);
-      return id;
-    }
-
-    const client = {
-      command(cmd) {
-        return new Promise((res) => {
-          const packetId = send(3, cmd);
-          pending.set(packetId, res);
-          // Vanilla sometimes coalesces/drops the empty ACK. The command is
-          // already sent; never let the missing ACK stall the experiment.
-          setTimeout(() => {
-            if (pending.has(packetId)) { pending.delete(packetId); res(''); }
-          }, 250);
-        });
-      },
-      close() { socket.end(); }
-    };
-
-    socket.on('connect', () => send(3, RCON_PASSWORD));
-  });
+async function rconConnect() {
+  const client = new Rcon({ host: HOST, port: RCON_PORT, password: RCON_PASSWORD });
+  await client.connect();
+  return {
+    command: (cmd) => client.send(cmd),
+    close: () => client.end()
+  };
 }
 
 function connectBot(username) {

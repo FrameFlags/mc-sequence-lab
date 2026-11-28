@@ -8,6 +8,7 @@
     "smoke": "node bots/run.js --only=smoke"
   },
   "dependencies": {
-    "mineflayer": "4.39.0"
+    "mineflayer": "4.39.0",
+    "rcon": "2.2.1"
   }
 }

@@ -46,6 +46,13 @@ function consoleClient(server) {
 
 function connectBot(username) {
   const bot = mineflayer.createBot({ host: HOST, port: PORT, version: VERSION, username, auth: 'offline' });
+  // RCON teleports in this lab do not need a client confirmation; mineflayer's
+  // teleport_confirm serializes incorrectly on 1.21.11 and disconnects the bot.
+  const origWrite = bot._client.write.bind(bot._client);
+  bot._client.write = (name, ...args) => {
+    if (name === 'teleport_confirm' || name === 'accept_teleportation') return;
+    return origWrite(name, ...args);
+  };
   return withTimeout(new Promise((resolve, reject) => {
     bot.once('spawn', () => resolve(bot));
     bot.once('error', reject);

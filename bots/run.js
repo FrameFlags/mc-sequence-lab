@@ -95,7 +95,7 @@ async function equipSlot(bot, name, slot) {
 async function equipEnchantedMace(bot, enchant, slot) {
   for (let attempt = 0; attempt < 10; attempt++) {
     const from = bot.inventory.slots.findIndex((s) => s && s.name === 'mace'
-      && Array.isArray(s.enchantments) && s.enchantments.some((e) => e.name === enchant));
+      && Array.isArray(s.enchantments) && s.enchantments.some((e) => String(e.name).split(':').pop() === enchant.split(':').pop()));
     if (from >= 0) {
       try { await bot.moveSlotItem(from, 36 + slot); return; } catch (e) { /* retry */ }
     }
@@ -131,9 +131,9 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('give victim minecraft:totem_of_undying 2');
   await sleep(400);
   await equipSlot(attackerBot, 'netherite_spear', 0);
-  await equipEnchantedMace(attackerBot, 'minecraft:density', 1);
+  await equipEnchantedMace(attackerBot, 'density', 1);
   await equipSlot(attackerBot, 'wind_charge', 2);
-  await equipEnchantedMace(attackerBot, 'minecraft:breach', 4);
+  await equipEnchantedMace(attackerBot, 'breach', 4);
 }
 
 async function replay(bot, sequence, tickRef, trace, victim) {

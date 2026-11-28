@@ -81,6 +81,17 @@ async function teleportVerified(rcon, name, bot, x, y, z) {
   throw new Error('teleport failed for ' + name + ' at ' + JSON.stringify(bot.entity.position));
 }
 
+async function equipSlot(bot, name, slot) {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const from = bot.inventory.slots.findIndex((s) => s && s.name === name);
+    if (from >= 0) {
+      try { await bot.moveSlotItem(from, 36 + slot); return; } catch (e) { /* retry */ }
+    }
+    await sleep(150);
+  }
+  throw new Error('could not equip ' + name + ' into slot ' + slot);
+}
+
 async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('gamerule keepInventory true');
   await rcon.command('gamerule doFireTick false');
@@ -98,12 +109,17 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('effect give attacker minecraft:saturation 999 255 true');
   await rcon.command('data merge entity victim {Health:20}');
 
-  await rcon.command('item replace entity attacker hotbar.0 with minecraft:netherite_spear[minecraft:enchantments={levels:{"minecraft:lunge":3}}] 1');
-  await rcon.command('item replace entity attacker hotbar.1 with minecraft:mace[minecraft:enchantments={levels:{"minecraft:density":5}}] 1');
-  await rcon.command('item replace entity attacker hotbar.2 with minecraft:wind_charge 8');
-  await rcon.command('item replace entity attacker hotbar.3 with minecraft:air 1');
-  await rcon.command('item replace entity victim hotbar.0 with minecraft:diamond_sword 1');
+  await rcon.command('clear attacker');
+  await rcon.command('clear victim');
+  await rcon.command('give attacker minecraft:netherite_spear[minecraft:enchantments={levels:{"minecraft:lunge":3}}] 1');
+  await rcon.command('give attacker minecraft:mace[minecraft:enchantments={levels:{"minecraft:density":5}}] 1');
+  await rcon.command('give attacker minecraft:wind_charge 8');
+  await rcon.command('give victim minecraft:diamond_sword 1');
   await rcon.command('give victim minecraft:totem_of_undying 2');
+  await sleep(400);
+  await equipSlot(attackerBot, 'netherite_spear', 0);
+  await equipSlot(attackerBot, 'mace', 1);
+  await equipSlot(attackerBot, 'wind_charge', 2);
 }
 
 async function replay(bot, sequence, tickRef, trace, victim) {

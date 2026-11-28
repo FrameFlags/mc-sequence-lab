@@ -1,6 +1,6 @@
 [
   {
-    "id": "elytra-clear-chest-slam",
+    "id": "elytra-chestplate-slam",
     "repeat": 3,
     "observeTicks": 140,
     "sequence": [
@@ -37,9 +37,10 @@
       },
       {
         "tick": 12,
-        "packet": "server_command",
+        "packet": "equip",
         "fields": {
-          "command": "item replace entity attacker armor.chest with minecraft:air"
+          "item": "diamond_chestplate",
+          "destination": "torso"
         }
       },
       {

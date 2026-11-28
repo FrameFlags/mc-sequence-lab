@@ -113,8 +113,9 @@ async function setupWorld(rcon, trial) {
   await rcon.command('op attacker');
   await rcon.command('op victim');
 
-  await rcon.command('tp attacker 0 5 0');
-  await rcon.command('tp victim 0 4 -3');
+  await rcon.command('tp attacker 0 6 0');
+  await rcon.command('tp victim 0 4 -2');
+  await rcon.command('effect give attacker minecraft:slow_falling 999 255 true');
   await rcon.command('effect give attacker minecraft:saturation 999 255 true');
   await rcon.command('heal victim');
 
@@ -140,7 +141,12 @@ async function replay(bot, sequence, tickRef, trace, victim) {
         let packet = step.packet;
 
         if (packet === 'look' && fields.aim) {
-          Object.assign(fields, lookFields(bot, victim));
+          bot.lookAt(victim.entity.position, true);
+          Object.assign(fields, {
+            yaw: bot.entity.yaw,
+            pitch: bot.entity.pitch,
+            flags: { onGround: bot.entity.onGround, hasHorizontalCollision: false }
+          });
           delete fields.aim;
         }
         if (packet === 'attack' || packet === 'stab') {
@@ -250,16 +256,19 @@ async function main() {
       console.log('trial', trial.id, i);
       await withTimeout(setupWorld(rcon, trial), 120000, 'setup ' + trial.id);
       await sleep(400);
-      const trace = { id: trial.id, repeat: i, file: trial.file, sent: [], damage: [], motion: [], errors: [] };
+      const trace = { id: trial.id, repeat: i, file: trial.file, sent: [], damage: [], motion: [], errors: [], positions: {} };
+      trace.positions.attacker = { ...attacker.entity.position };
+      trace.positions.victim = { ...victim.entity.position };
       await withTimeout(replay(attacker, trial.sequence || [], tickRef, trace, victim), 30000, 'replay ' + trial.id);
       await withTimeout(observe(attacker, victim, trial.observeTicks || 40, tickRef, trace), 30000, 'observe ' + trial.id);
       const verdict = classify(trace, trial.expect || {});
       summary.push({ id: trial.id, repeat: i, ...verdict });
       fs.writeFileSync(path.join(RESULTS_DIR, `${trial.id}.${i}.jsonl`),
+        [JSON.stringify({ event: 'positions', attacker: trace.positions.attacker, victim: trace.positions.victim })].concat(
         trace.sent.map((x) => JSON.stringify({ event: 'sent', ...x })).concat(
           trace.damage.map((x) => JSON.stringify({ event: 'damage', ...x })),
           trace.motion.map((x) => JSON.stringify({ event: 'motion', ...x }))
-        ).join('\n') + '\n');
+        )).join('\n') + '\n');
       console.log(`${trial.id}#${i} damage=${verdict.totalDamage} events=${verdict.damageEvents} up=${verdict.maxUpwardVelocity.toFixed(2)} ${verdict.pass ? 'PASS' : 'FAIL'}`);
     }
   }

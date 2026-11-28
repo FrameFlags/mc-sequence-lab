@@ -2,6 +2,11 @@ name: experiments
 
 on:
   workflow_dispatch:
+    inputs:
+      filter:
+        description: 'Only run trial ids containing this text'
+        required: false
+        default: ''
   push:
     branches: [main]
 
@@ -37,7 +42,8 @@ jobs:
           done
           tail -20 server.log
       - name: Run experiments
-        run: node bots/run.js
+        run: |
+          if [ -n "${{ inputs.filter }}" ]; then node bots/run.js --only="${{ inputs.filter }}"; else node bots/run.js; fi
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4

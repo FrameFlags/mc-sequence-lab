@@ -2,7 +2,7 @@
   {
     "id": "elytra-clear-chest-slam",
     "repeat": 3,
-    "observeTicks": 60,
+    "observeTicks": 90,
     "sequence": [
       {
         "tick": 0,
@@ -43,13 +43,6 @@
         }
       },
       {
-        "tick": 13,
-        "packet": "server_command",
-        "fields": {
-          "command": "data get entity attacker FallFlying"
-        }
-      },
-      {
         "tick": 14,
         "packet": "held_item_slot",
         "fields": {
@@ -64,39 +57,42 @@
         }
       },
       {
-        "tick": 20,
+        "tick": 50,
         "packet": "attack",
         "fields": {}
       },
       {
-        "tick": 22,
+        "tick": 52,
         "packet": "attack",
         "fields": {}
       },
       {
-        "tick": 21,
-        "packet": "server_command",
-        "fields": {
-          "command": "data get entity attacker FallFlying"
-        }
-      },
-      {
-        "tick": 24,
+        "tick": 54,
         "packet": "attack",
         "fields": {}
       },
       {
-        "tick": 26,
+        "tick": 56,
         "packet": "attack",
         "fields": {}
       },
       {
-        "tick": 28,
+        "tick": 58,
         "packet": "attack",
         "fields": {}
       },
       {
-        "tick": 30,
+        "tick": 60,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 62,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 64,
         "packet": "attack",
         "fields": {}
       }

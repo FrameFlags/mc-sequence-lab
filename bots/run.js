@@ -13,26 +13,26 @@ const VERSION = '1.21.11';
 const RUN_ID = process.env.RUN_ID || String(Date.now());
 const RESULTS_DIR = path.join(__dirname, '..', 'results', RUN_ID);
 
-const Rcon = require('rcon');
+const { spawn } = require('child_process');
 
-async function rconConnect() {
-  const client = new Rcon(HOST, RCON_PORT, RCON_PASSWORD);
-  await new Promise((resolve, reject) => {
-    client.once('auth', resolve);
-    client.once('error', reject);
-    client.connect();
+function startServer() {
+  const java = process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin', 'java') : 'java';
+  const child = spawn(java, ['-Xmx2G', '-jar', 'server.jar', 'nogui'], {
+    cwd: path.join(__dirname, '..', 'server'),
+    stdio: ['pipe', 'pipe', 'pipe']
   });
-  let commandId = 1;
+  child.stdout.on('data', (d) => process.stdout.write(d));
+  child.stderr.on('data', (d) => process.stderr.write(d));
+  return child;
+}
+
+function consoleClient(server) {
   return {
-    command: (cmd) => new Promise((res) => {
-      try {
-        const out = client.send(cmd, undefined, commandId++);
-        if (out && typeof out.then === 'function') out.then(res, () => res(''));
-        else res(out || '');
-      } catch (e) { res(''); }
-      setTimeout(() => res(''), 2000);
-    }),
-    close: () => client.end()
+    command: async (cmd) => {
+      server.stdin.write(cmd + '\n');
+      await sleep(120);
+    },
+    close: () => { server.stdin.write('stop\n'); }
   };
 }
 
@@ -202,14 +202,10 @@ async function main() {
   const only = onlyArg ? onlyArg.split('=')[1] : null;
   fs.mkdirSync(RESULTS_DIR, { recursive: true });
 
-  let rcon = null;
-  for (let attempt = 0; attempt < 20 && !rcon; attempt++) {
-    try { rcon = await withTimeout(rconConnect(), 10000, 'rcon connect'); } catch (e) { console.log('rcon retry', attempt + 1, e.message); await sleep(1000); }
-  }
-  if (!rcon) throw new Error('RCON unavailable after 20 attempts');
-  console.log('rcon connected');
-  await rcon.command('say sequence lab connected');
-  console.log('rcon command ok');
+  const server = startServer();
+  console.log('server started');
+  const rcon = consoleClient(server);
+  await sleep(6000);
   const victim = await connectBot('victim');
   const attacker = await connectBot('attacker');
   const tickRef = { tick: 0 };
@@ -248,6 +244,7 @@ async function main() {
   victim.quit();
   attacker.quit();
   rcon.close();
+  await sleep(1000);
 }
 
 setTimeout(() => { console.error('global timeout'); process.exit(2); }, 600000).unref();

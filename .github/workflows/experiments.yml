@@ -30,20 +30,10 @@ jobs:
         run: npm install
       - name: Prepare server
         run: bash server/setup.sh
-      - name: Start server
-        run: |
-          cd server
-          java -Xmx2G -jar server.jar nogui > ../server.log 2>&1 &
-          cd ..
-          echo $! > server.pid
-          for i in $(seq 1 60); do
-            if grep -q 'Done (' server.log; then break; fi
-            sleep 2
-          done
-          tail -20 server.log
       - name: Run experiments
         run: |
-          if [ -n "${{ inputs.filter }}" ]; then node bots/run.js --only="${{ inputs.filter }}"; else node bots/run.js; fi
+          set -o pipefail
+          if [ -n "${{ inputs.filter }}" ]; then node bots/run.js --only="${{ inputs.filter }}" | tee server.log; else node bots/run.js | tee server.log; fi
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4

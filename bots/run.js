@@ -22,10 +22,11 @@ async function rconConnect() {
     client.once('error', reject);
     client.connect();
   });
+  let commandId = 1;
   return {
     command: (cmd) => new Promise((res) => {
       try {
-        const out = client.send(cmd);
+        const out = client.send(cmd, undefined, commandId++);
         if (out && typeof out.then === 'function') out.then(res, () => res(''));
         else res(out || '');
       } catch (e) { res(''); }

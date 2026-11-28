@@ -329,8 +329,11 @@ async function main() {
       });
       trace.positions.attacker = { ...attacker.entity.position };
       trace.positions.victim = { ...victim.entity.position };
+      const lastStepTick = (trial.sequence || []).reduce((m, x) => Math.max(m, x.tick || 0), 0);
+      const observeTicks = Math.max(trial.observeTicks || 40, lastStepTick + 30);
+      const observer = withTimeout(observe(attacker, victim, observeTicks, tickRef, trace), 30000, 'observe ' + trial.id);
       await withTimeout(replay(attacker, trial.sequence || [], tickRef, trace, victim, rcon), 30000, 'replay ' + trial.id);
-      await withTimeout(observe(attacker, victim, trial.observeTicks || 40, tickRef, trace), 30000, 'observe ' + trial.id);
+      await observer;
       const verdict = classify(trace, trial.expect || {});
       summary.push({ id: trial.id, repeat: i, ...verdict });
       fs.writeFileSync(path.join(RESULTS_DIR, `${trial.id}.${i}.jsonl`),

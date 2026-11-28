@@ -2,7 +2,7 @@
   {
     "id": "elytra-clear-chest-slam",
     "repeat": 3,
-    "observeTicks": 90,
+    "observeTicks": 140,
     "sequence": [
       {
         "tick": 0,
@@ -57,7 +57,22 @@
         }
       },
       {
-        "tick": 50,
+        "tick": 40,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 43,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 46,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 49,
         "packet": "attack",
         "fields": {}
       },
@@ -67,12 +82,7 @@
         "fields": {}
       },
       {
-        "tick": 54,
-        "packet": "attack",
-        "fields": {}
-      },
-      {
-        "tick": 56,
+        "tick": 55,
         "packet": "attack",
         "fields": {}
       },
@@ -82,17 +92,102 @@
         "fields": {}
       },
       {
-        "tick": 60,
-        "packet": "attack",
-        "fields": {}
-      },
-      {
-        "tick": 62,
+        "tick": 61,
         "packet": "attack",
         "fields": {}
       },
       {
         "tick": 64,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 67,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 70,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 73,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 76,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 79,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 82,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 85,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 88,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 91,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 94,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 97,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 100,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 103,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 106,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 109,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 112,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 115,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 118,
         "packet": "attack",
         "fields": {}
       }

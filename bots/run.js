@@ -135,7 +135,7 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('give attacker minecraft:wind_charge 8');
   if (elytra) {
     await rcon.command('give attacker minecraft:elytra 1');
-    await rcon.command('give attacker minecraft:chestplate 1');
+    await rcon.command('give attacker minecraft:diamond_chestplate 1');
     await rcon.command('give attacker minecraft:firework_rocket 16');
   }
   await rcon.command('give victim minecraft:diamond_sword 1');
@@ -145,7 +145,9 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await equipSlot(attackerBot, 'wind_charge', 2);
   await equipMacesByOrder(attackerBot, 1, 4);
   if (elytra) {
-    await attackerBot.equip('elytra', 'torso');
+    const elytraStack = attackerBot.inventory.slots.find((it) => it && it.name === 'elytra');
+    if (!elytraStack) throw new Error('elytra not in inventory');
+    await attackerBot.equip(elytraStack, 'torso');
     await equipSlot(attackerBot, 'firework_rocket', 5);
   }
 }
@@ -214,7 +216,9 @@ async function replay(bot, sequence, tickRef, trace, victim) {
         if (packet === 'client_command') {
           try { rawClientCommand(bot, fields.actionId); } catch (e) { trace.errors.push(String(e)); }
         } else if (packet === 'equip') {
-          bot.equip(fields.item, fields.destination).catch((e) => trace.errors.push(String(e)));
+          const stack = bot.inventory.slots.find((it) => it && it.name === fields.item);
+          if (!stack) trace.errors.push('no item for equip: ' + fields.item);
+          else bot.equip(stack, fields.destination).catch((e) => trace.errors.push(String(e)));
         } else if (packet !== 'wait') {
           try { bot._client.write(packet, fields); } catch (e) {
             trace.errors.push(String(e));

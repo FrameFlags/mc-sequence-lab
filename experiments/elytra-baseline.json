@@ -9,7 +9,7 @@
       { "tick": 0, "packet": "look", "fields": { "aim": true } },
       { "tick": 1, "packet": "use_item", "fields": {} },
       { "tick": 5, "packet": "use_item", "fields": {} },
-      { "tick": 12, "packet": "equip", "fields": { "item": "chestplate", "destination": "torso" } },
+      { "tick": 12, "packet": "equip", "fields": { "item": "diamond_chestplate", "destination": "torso" } },
       { "tick": 14, "packet": "held_item_slot", "fields": { "slotId": 1 } },
       { "tick": 20, "packet": "look", "fields": { "aim": true } },
       { "tick": 20, "packet": "attack", "fields": {} },

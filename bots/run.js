@@ -21,9 +21,17 @@ function startServer() {
     cwd: path.join(__dirname, '..', 'server'),
     stdio: ['pipe', 'pipe', 'pipe']
   });
-  child.stdout.on('data', (d) => process.stdout.write(d));
+  const ready = new Promise((resolve) => {
+    let text = '';
+    child.stdout.on('data', (d) => {
+      const chunk = d.toString();
+      text += chunk;
+      process.stdout.write(d);
+      if (text.includes('Done (')) resolve();
+    });
+  });
   child.stderr.on('data', (d) => process.stderr.write(d));
-  return child;
+  return { child, ready };
 }
 
 function consoleClient(server) {
@@ -202,10 +210,12 @@ async function main() {
   const only = onlyArg ? onlyArg.split('=')[1] : null;
   fs.mkdirSync(RESULTS_DIR, { recursive: true });
 
-  const server = startServer();
-  console.log('server started');
+  const { child: server, ready } = startServer();
+  console.log('server starting');
+  await withTimeout(ready, 180000, 'server ready');
+  console.log('server ready');
   const rcon = consoleClient(server);
-  await sleep(6000);
+  await sleep(1000);
   const victim = await connectBot('victim');
   const attacker = await connectBot('attacker');
   const tickRef = { tick: 0 };

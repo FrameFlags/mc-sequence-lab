@@ -1,5 +1,227 @@
 [
   {
+    "id": "elytra-attribute-swap-slam",
+    "repeat": 3,
+    "observeTicks": 140,
+    "sequence": [
+      {
+        "tick": 0,
+        "packet": "client_command",
+        "fields": {
+          "actionId": 7
+        }
+      },
+      {
+        "tick": 0,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 5
+        }
+      },
+      {
+        "tick": 0,
+        "packet": "look",
+        "fields": {
+          "aim": true
+        }
+      },
+      {
+        "tick": 1,
+        "packet": "use_item",
+        "fields": {}
+      },
+      {
+        "tick": 5,
+        "packet": "use_item",
+        "fields": {}
+      },
+      {
+        "tick": 12,
+        "packet": "equip",
+        "fields": {
+          "item": "diamond_chestplate",
+          "destination": "torso"
+        }
+      },
+      {
+        "tick": 14,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 1
+        }
+      },
+      {
+        "tick": 14,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 20,
+        "packet": "look",
+        "fields": {
+          "aim": true
+        }
+      },
+      {
+        "tick": 78,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 1
+        }
+      },
+      {
+        "tick": 78,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 79,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 81,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 1
+        }
+      },
+      {
+        "tick": 81,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 82,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 84,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 1
+        }
+      },
+      {
+        "tick": 84,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 85,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 87,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 1
+        }
+      },
+      {
+        "tick": 87,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 88,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 90,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 1
+        }
+      },
+      {
+        "tick": 90,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 91,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 93,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 1
+        }
+      },
+      {
+        "tick": 93,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 94,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 96,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 1
+        }
+      },
+      {
+        "tick": 96,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 97,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 99,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 1
+        }
+      },
+      {
+        "tick": 99,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 100,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      }
+    ],
+    "expect": {
+      "damageEventsAtLeast": 1
+    }
+  },
+  {
     "id": "elytra-chestplate-slam",
     "repeat": 3,
     "observeTicks": 140,

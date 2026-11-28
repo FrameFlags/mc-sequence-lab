@@ -194,7 +194,10 @@ function observe(bot, victim, ticks, tickRef, trace) {
         trace.damage.push({ tick: t, amount: lastHealth - victim.health, victimHealth: victim.health });
       }
       lastHealth = victim.health;
-      if (speed > 0.01) trace.motion.push({ tick: t, x: v.x, y: v.y, z: v.z, speed });
+      if (speed > 0.01 || t % 5 === 0) {
+        const p = bot.entity.position;
+        trace.motion.push({ tick: t, x: v.x, y: v.y, z: v.z, speed, pos: { x: p.x, y: p.y, z: p.z } });
+      }
       if (t >= ticks) {
         bot.off('physicsTick', onTick);
         resolve();
@@ -208,12 +211,15 @@ function classify(trace, expect) {
   const totalDamage = trace.damage.reduce((s, d) => s + d.amount, 0);
   const maxUp = trace.motion.reduce((m, x) => Math.max(m, x.y), 0);
   const maxSpeed = trace.motion.reduce((m, x) => Math.max(m, x.speed || 0), 0);
-  const result = { totalDamage, damageEvents: trace.damage.length, maxUpwardVelocity: maxUp, maxSpeed };
+  const first = trace.motion.find((x) => x.pos);
+  const last = [...trace.motion].reverse().find((x) => x.pos);
+  const displacement = first && last ? Math.hypot(last.pos.x - first.pos.x, last.pos.z - first.pos.z) : 0;
+  const result = { totalDamage, damageEvents: trace.damage.length, maxUpwardVelocity: maxUp, maxSpeed, displacement };
   result.pass = true;
   if (expect.damageAtLeast !== undefined && totalDamage < expect.damageAtLeast) result.pass = false;
   if (expect.damageEventsAtLeast !== undefined && trace.damage.length < expect.damageEventsAtLeast) result.pass = false;
-  if (expect.lungeBoost === true && maxSpeed < 0.3) result.pass = false;
-  if (expect.lungeBoost === false && maxSpeed >= 1.0) result.pass = false;
+  if (expect.lungeBoost === true && displacement < 0.8) result.pass = false;
+  if (expect.lungeBoost === false && displacement >= 2.5) result.pass = false;
   result.reason = result.pass ? 'ok' : 'expectation mismatch';
   return result;
 }

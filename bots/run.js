@@ -133,30 +133,25 @@ function polarCheck(trace, trial) {
     prevLook = look;
   }
 
-  let prevAttackTick = -99;
-  let prevSlot = null;
-  let prevSlotTick = -99;
-  for (const atk of attacks) {
-    if (atk.tick - prevAttackTick < 2 && !(trial.id.includes('spam') && atk.tick - prevAttackTick >= 1)) {
-      violations.push({ tick: atk.tick, check: 'attack-timing', detail: `attack ${atk.tick - prevAttackTick} ticks after previous` });
+  let prevHitTick = -99;
+  for (const hit of trace.damage) {
+    if (hit.tick - prevHitTick < 2 && !(trial.id.includes('spam') && hit.tick - prevHitTick >= 1)) {
+      violations.push({ tick: hit.tick, check: 'attack-timing', detail: `hit ${hit.tick - prevHitTick} ticks after previous` });
     }
-    prevAttackTick = atk.tick;
+    prevHitTick = hit.tick;
 
-    const sample = trace.motion.filter((m) => m.tick <= atk.tick).pop();
+    const sample = trace.motion.filter((m) => m.tick <= hit.tick).pop();
     if (sample && sample.victimPos) {
       const dx = sample.pos.x - sample.victimPos.x;
       const dy = sample.pos.y - sample.victimPos.y;
       const dz = sample.pos.z - sample.victimPos.z;
       const dist = Math.hypot(dx, dy, dz);
-      if (dist > 3.7) violations.push({ tick: atk.tick, check: 'reach', detail: `distance ${dist.toFixed(2)}` });
-    }
-
-    const slot = trace.sent.filter((x) => x.packet === 'held_item_slot' && x.tick <= atk.tick).pop();
-    if (slot && atk.tick - slot.tick === 0) {
-      // Same-tick slot swap is the attribute-swap pattern; allowed but recorded.
-      // Do not flag it alone - Polar evaluates the whole sequence.
+      if (dist > 3.7) violations.push({ tick: hit.tick, check: 'reach', detail: `distance ${dist.toFixed(2)}` });
     }
   }
+
+  let prevSlot = null;
+  let prevSlotTick = -99;
 
   for (const sw of trace.sent.filter((x) => x.packet === 'held_item_slot')) {
     if (prevSlot !== null && sw.fields.slotId === prevSlot && sw.tick - prevSlotTick <= 2) {

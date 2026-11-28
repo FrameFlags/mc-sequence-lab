@@ -1,0 +1,13 @@
+[
+  {
+    "id": "smoke",
+    "repeat": 1,
+    "observeTicks": 30,
+    "sequence": [
+      { "tick": 0, "packet": "held_item_slot", "fields": { "slotId": 0 } },
+      { "tick": 0, "packet": "look", "fields": { "aim": true } },
+      { "tick": 1, "packet": "attack", "fields": {} }
+    ],
+    "expect": { "damageAtLeast": 1 }
+  }
+]

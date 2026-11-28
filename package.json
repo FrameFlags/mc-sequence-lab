@@ -1,0 +1,13 @@
+{
+  "name": "mc-sequence-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tick-ordered Minecraft 1.21.11 combat sequence experiments with offline bots",
+  "scripts": {
+    "experiments": "node bots/run.js",
+    "smoke": "node bots/run.js --only=smoke"
+  },
+  "dependencies": {
+    "mineflayer": "4.39.0"
+  }
+}

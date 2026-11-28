@@ -1,0 +1,10 @@
+node_modules/
+server/server.jar
+server/eula.txt
+server/server.properties
+server/ops.json
+server/world/
+server/logs/
+results/*
+!results/.gitkeep
+.env

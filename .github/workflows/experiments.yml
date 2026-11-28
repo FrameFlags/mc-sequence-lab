@@ -1,0 +1,45 @@
+name: experiments
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - name: Configure RCON
+        run: echo "RCON_PASSWORD=lab-$(openssl rand -hex 8)" >> "$GITHUB_ENV"
+      - name: Install bots
+        run: npm ci
+      - name: Prepare server
+        run: bash server/setup.sh
+      - name: Start server
+        run: |
+          java -Xmx2G -jar server/server.jar nogui > server.log 2>&1 &
+          echo $! > server.pid
+          for i in $(seq 1 60); do
+            if grep -q 'Done (' server.log; then break; fi
+            sleep 2
+          done
+          tail -20 server.log
+      - name: Run experiments
+        run: node bots/run.js
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sequence-results
+          path: |
+            results/**
+            server.log

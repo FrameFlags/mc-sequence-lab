@@ -64,7 +64,7 @@ function lookFields(from, to) {
 
 async function teleportVerified(rcon, name, bot, x, y, z) {
   for (let attempt = 0; attempt < 6; attempt++) {
-    await rcon.command(`tp ${name} ${x} ${y} ${z}`);
+    await rcon.command(`execute as ${name} run tp @s ${x} ${y} ${z}`);
     await sleep(350);
     const p = bot.entity.position;
     if (Math.abs(p.x - x) < 3 && Math.abs(p.y - y) < 4 && Math.abs(p.z - z) < 3) return;
@@ -81,6 +81,7 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('op attacker');
   await rcon.command('op victim');
 
+  await rcon.command('say SETUP-START');
   await rcon.command('fill -10 3 -10 10 3 10 minecraft:stone');
   await teleportVerified(rcon, 'attacker', attackerBot, 0, 6, 0);
   await teleportVerified(rcon, 'victim', victimBot, 0, 4, -2);

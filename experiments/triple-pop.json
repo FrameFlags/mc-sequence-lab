@@ -1,0 +1,17 @@
+[
+  {
+    "id": "triple-pop-spear-breach-density",
+    "repeat": 3,
+    "observeTicks": 60,
+    "sequence": [
+      { "tick": 0, "packet": "held_item_slot", "fields": { "slotId": 0 } },
+      { "tick": 0, "packet": "look", "fields": { "aim": true } },
+      { "tick": 1, "packet": "stab", "fields": {} },
+      { "tick": 1, "packet": "held_item_slot", "fields": { "slotId": 4 } },
+      { "tick": 1, "packet": "attack", "fields": {} },
+      { "tick": 2, "packet": "held_item_slot", "fields": { "slotId": 1 } },
+      { "tick": 3, "packet": "attack", "fields": {} }
+    ],
+    "expect": { "damageEventsAtLeast": 3 }
+  }
+]

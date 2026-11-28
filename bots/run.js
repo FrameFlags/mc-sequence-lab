@@ -113,6 +113,7 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('clear victim');
   await rcon.command('give attacker minecraft:netherite_spear[minecraft:enchantments={"minecraft:lunge":3}] 1');
   await rcon.command('give attacker minecraft:mace[minecraft:enchantments={"minecraft:density":5}] 1');
+  await rcon.command('give attacker minecraft:mace[minecraft:enchantments={"minecraft:breach":4}] 1');
   await rcon.command('give attacker minecraft:wind_charge 8');
   await rcon.command('give victim minecraft:diamond_sword 1');
   await rcon.command('give victim minecraft:totem_of_undying 2');
@@ -120,6 +121,7 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await equipSlot(attackerBot, 'netherite_spear', 0);
   await equipSlot(attackerBot, 'mace', 1);
   await equipSlot(attackerBot, 'wind_charge', 2);
+  await equipSlot(attackerBot, 'mace', 4);
 }
 
 async function replay(bot, sequence, tickRef, trace, victim) {
@@ -264,7 +266,7 @@ async function main() {
       await withTimeout(setupWorld(rcon, trial, attacker, victim), 120000, 'setup ' + trial.id);
       await sleep(400);
       const trace = { id: trial.id, repeat: i, file: trial.file, sent: [], damage: [], motion: [], errors: [], positions: {} };
-      trace.held = [0,1,2,3].map((i) => attacker.inventory.slots[36 + i]?.name || 'empty');
+      trace.held = [0,1,2,3,4,5,6,7,8].map((i) => attacker.inventory.slots[36 + i]?.name || 'empty');
       trace.positions.attacker = { ...attacker.entity.position };
       trace.positions.victim = { ...victim.entity.position };
       await withTimeout(replay(attacker, trial.sequence || [], tickRef, trace, victim), 30000, 'replay ' + trial.id);

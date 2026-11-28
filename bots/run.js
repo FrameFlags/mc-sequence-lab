@@ -67,7 +67,7 @@ function rconConnect() {
           // already sent; never let the missing ACK stall the experiment.
           setTimeout(() => {
             if (pending.has(packetId)) { pending.delete(packetId); res(''); }
-          }, 3000);
+          }, 250);
         });
       },
       close() { socket.end(); }
@@ -248,7 +248,7 @@ async function main() {
     const repeat = trial.repeat || 1;
     for (let i = 0; i < repeat; i++) {
       console.log('trial', trial.id, i);
-      await withTimeout(setupWorld(rcon, trial), 30000, 'setup ' + trial.id);
+      await withTimeout(setupWorld(rcon, trial), 120000, 'setup ' + trial.id);
       await sleep(400);
       const trace = { id: trial.id, repeat: i, file: trial.file, sent: [], damage: [], motion: [], errors: [] };
       await withTimeout(replay(attacker, trial.sequence || [], tickRef, trace, victim), 30000, 'replay ' + trial.id);

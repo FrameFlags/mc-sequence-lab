@@ -103,8 +103,7 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('item replace entity attacker hotbar.2 with minecraft:wind_charge 8');
   await rcon.command('item replace entity attacker hotbar.3 with minecraft:air 1');
   await rcon.command('item replace entity victim hotbar.0 with minecraft:diamond_sword 1');
-  await rcon.command('item replace entity victim offhand with minecraft:totem_of_undying 1');
-  await rcon.command('item replace entity victim inventory.0 with minecraft:totem_of_undying 1');
+  await rcon.command('give victim minecraft:totem_of_undying 2');
 }
 
 async function replay(bot, sequence, tickRef, trace, victim) {
@@ -234,6 +233,7 @@ async function main() {
       await withTimeout(setupWorld(rcon, trial, attacker, victim), 120000, 'setup ' + trial.id);
       await sleep(400);
       const trace = { id: trial.id, repeat: i, file: trial.file, sent: [], damage: [], motion: [], errors: [], positions: {} };
+      trace.held = [0,1,2,3].map((i) => attacker.inventory.slots[36 + i]?.name || 'empty');
       trace.positions.attacker = { ...attacker.entity.position };
       trace.positions.victim = { ...victim.entity.position };
       await withTimeout(replay(attacker, trial.sequence || [], tickRef, trace, victim), 30000, 'replay ' + trial.id);
@@ -241,7 +241,7 @@ async function main() {
       const verdict = classify(trace, trial.expect || {});
       summary.push({ id: trial.id, repeat: i, ...verdict });
       fs.writeFileSync(path.join(RESULTS_DIR, `${trial.id}.${i}.jsonl`),
-        [JSON.stringify({ event: 'positions', attacker: trace.positions.attacker, victim: trace.positions.victim })].concat(
+        [JSON.stringify({ event: 'positions', attacker: trace.positions.attacker, victim: trace.positions.victim, held: trace.held })].concat(
         trace.sent.map((x) => JSON.stringify({ event: 'sent', ...x })).concat(
           trace.damage.map((x) => JSON.stringify({ event: 'damage', ...x })),
           trace.motion.map((x) => JSON.stringify({ event: 'motion', ...x }))

@@ -128,7 +128,7 @@
     }
   },
   {
-    "id": "elytra-chestplate-range-gated",
+    "id": "elytra-chestplate",
     "repeat": 2,
     "observeTicks": 140,
     "sequence": [

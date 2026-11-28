@@ -21,6 +21,7 @@ printf 'eula=true\n' > eula.txt
 cat > server.properties <<PROPS
 online-mode=false
 level-type=minecraft:flat
+generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}]}
 level-seed=lab
 spawn-protection=0
 server-port=25565

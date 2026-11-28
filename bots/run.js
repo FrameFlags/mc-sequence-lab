@@ -104,7 +104,17 @@ function lookFields(from, to) {
   return { yaw, pitch, flags: { onGround: from.entity.onGround, hasHorizontalCollision: false } };
 }
 
-async function setupWorld(rcon, trial) {
+async function teleportVerified(rcon, name, bot, x, y, z) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await rcon.command(`tp ${name} ${x} ${y} ${z}`);
+    await sleep(350);
+    const p = bot.entity.position;
+    if (Math.abs(p.x - x) < 3 && Math.abs(p.y - y) < 4 && Math.abs(p.z - z) < 3) return;
+  }
+  throw new Error('teleport failed for ' + name + ' at ' + JSON.stringify(bot.entity.position));
+}
+
+async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('gamerule keepInventory true');
   await rcon.command('gamerule doFireTick false');
   await rcon.command('gamerule doMobSpawning false');
@@ -113,8 +123,9 @@ async function setupWorld(rcon, trial) {
   await rcon.command('op attacker');
   await rcon.command('op victim');
 
-  await rcon.command('tp attacker 0 6 0');
-  await rcon.command('tp victim 0 4 -2');
+  await rcon.command('fill -10 3 -10 10 3 10 minecraft:stone');
+  await teleportVerified(rcon, 'attacker', attackerBot, 0, 6, 0);
+  await teleportVerified(rcon, 'victim', victimBot, 0, 4, -2);
   await rcon.command('effect give attacker minecraft:slow_falling 999 255 true');
   await rcon.command('effect give attacker minecraft:saturation 999 255 true');
   await rcon.command('heal victim');
@@ -245,7 +256,7 @@ async function main() {
   attacker.on('physicsTick', () => { tickRef.tick++; });
 
   console.log('bots connected');
-  await setupWorld(rcon);
+  await setupWorld(rcon, null, attacker, victim);
   await sleep(1000);
 
   const trials = await loadExperiments(only);
@@ -254,7 +265,7 @@ async function main() {
     const repeat = trial.repeat || 1;
     for (let i = 0; i < repeat; i++) {
       console.log('trial', trial.id, i);
-      await withTimeout(setupWorld(rcon, trial), 120000, 'setup ' + trial.id);
+      await withTimeout(setupWorld(rcon, trial, attacker, victim), 120000, 'setup ' + trial.id);
       await sleep(400);
       const trace = { id: trial.id, repeat: i, file: trial.file, sent: [], damage: [], motion: [], errors: [], positions: {} };
       trace.positions.attacker = { ...attacker.entity.position };

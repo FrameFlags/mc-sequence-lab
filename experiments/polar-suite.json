@@ -1,0 +1,285 @@
+[
+  {
+    "id": "polar-walk-baseline",
+    "repeat": 2,
+    "observeTicks": 40,
+    "sequence": [
+      {
+        "tick": 0,
+        "packet": "look",
+        "fields": {
+          "aim": true
+        }
+      },
+      {
+        "tick": 1,
+        "packet": "walk",
+        "fields": {
+          "value": true,
+          "sprint": false
+        }
+      },
+      {
+        "tick": 20,
+        "packet": "walk",
+        "fields": {
+          "value": false
+        }
+      }
+    ],
+    "expect": {
+      "damageEventsAtLeast": 0
+    }
+  },
+  {
+    "id": "polar-melee-baseline",
+    "repeat": 2,
+    "observeTicks": 40,
+    "sequence": [
+      {
+        "tick": 0,
+        "packet": "look",
+        "fields": {
+          "aim": true
+        }
+      },
+      {
+        "tick": 2,
+        "packet": "walk",
+        "fields": {
+          "value": true
+        }
+      },
+      {
+        "tick": 8,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 8,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 12,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 15,
+        "packet": "walk",
+        "fields": {
+          "value": false
+        }
+      }
+    ],
+    "expect": {
+      "damageEventsAtLeast": 1
+    }
+  },
+  {
+    "id": "polar-breach-swap",
+    "repeat": 2,
+    "observeTicks": 40,
+    "sequence": [
+      {
+        "tick": 0,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 0,
+        "packet": "look",
+        "fields": {
+          "aim": true
+        }
+      },
+      {
+        "tick": 4,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 4
+        }
+      },
+      {
+        "tick": 4,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 8,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 0
+        }
+      },
+      {
+        "tick": 8,
+        "packet": "attack",
+        "fields": {}
+      }
+    ],
+    "expect": {
+      "damageEventsAtLeast": 1
+    }
+  },
+  {
+    "id": "polar-elytra-density",
+    "repeat": 2,
+    "observeTicks": 140,
+    "sequence": [
+      {
+        "tick": 0,
+        "packet": "client_command",
+        "fields": {
+          "actionId": 7
+        }
+      },
+      {
+        "tick": 0,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 5
+        }
+      },
+      {
+        "tick": 0,
+        "packet": "look",
+        "fields": {
+          "aim": true
+        }
+      },
+      {
+        "tick": 1,
+        "packet": "use_item",
+        "fields": {}
+      },
+      {
+        "tick": 5,
+        "packet": "use_item",
+        "fields": {}
+      },
+      {
+        "tick": 12,
+        "packet": "equip",
+        "fields": {
+          "item": "diamond_chestplate",
+          "destination": "torso"
+        }
+      },
+      {
+        "tick": 14,
+        "packet": "held_item_slot",
+        "fields": {
+          "slotId": 1
+        }
+      },
+      {
+        "tick": 20,
+        "packet": "look",
+        "fields": {
+          "aim": true
+        }
+      },
+      {
+        "tick": 40,
+        "packet": "look",
+        "fields": {
+          "aim": true
+        }
+      },
+      {
+        "tick": 60,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 63,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 66,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 69,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 72,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 75,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 78,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 81,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 84,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 87,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 90,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 93,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 96,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 99,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 102,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 105,
+        "packet": "attack",
+        "fields": {}
+      },
+      {
+        "tick": 108,
+        "packet": "attack",
+        "fields": {}
+      }
+    ],
+    "expect": {
+      "damageEventsAtLeast": 1
+    }
+  }
+]

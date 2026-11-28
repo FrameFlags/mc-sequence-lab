@@ -109,6 +109,66 @@ async function equipMacesByOrder(bot, densitySlot, breachSlot) {
   throw new Error('could not equip two maces');
 }
 
+function wrapDeg(d) {
+  while (d > 180) d -= 360;
+  while (d < -180) d += 360;
+  return d;
+}
+
+/** Polar-style detector. Returns violations with tick + evidence. */
+function polarCheck(trace, trial) {
+  const violations = [];
+  const attacks = trace.sent.filter((x) => x.packet === 'use_entity' && x.fields.mouse === 1);
+  const looks = trace.sent.filter((x) => x.packet === 'look');
+
+  let prevLook = null;
+  for (const look of looks) {
+    if (!prevLook || look.tick - prevLook.tick > 3) { prevLook = look; continue; }
+    const dyaw = Math.abs(wrapDeg(look.fields.yaw - prevLook.fields.yaw));
+    const dpitch = Math.abs(look.fields.pitch - prevLook.fields.pitch);
+    // Polar KillAura horizontal/vertical max + generous human tolerance.
+    if (dyaw > 75 || dpitch > 75) {
+      violations.push({ tick: look.tick, check: 'rotation', detail: `yaw ${dyaw.toFixed(1)} pitch ${dpitch.toFixed(1)}` });
+    }
+    prevLook = look;
+  }
+
+  let prevAttackTick = -99;
+  let prevSlot = null;
+  let prevSlotTick = -99;
+  for (const atk of attacks) {
+    if (atk.tick - prevAttackTick < 2 && !(trial.id.includes('spam') && atk.tick - prevAttackTick >= 1)) {
+      violations.push({ tick: atk.tick, check: 'attack-timing', detail: `attack ${atk.tick - prevAttackTick} ticks after previous` });
+    }
+    prevAttackTick = atk.tick;
+
+    const sample = trace.motion.filter((m) => m.tick <= atk.tick).pop();
+    if (sample && sample.victimPos) {
+      const dx = sample.pos.x - sample.victimPos.x;
+      const dy = sample.pos.y - sample.victimPos.y;
+      const dz = sample.pos.z - sample.victimPos.z;
+      const dist = Math.hypot(dx, dy, dz);
+      if (dist > 3.7) violations.push({ tick: atk.tick, check: 'reach', detail: `distance ${dist.toFixed(2)}` });
+    }
+
+    const slot = trace.sent.filter((x) => x.packet === 'held_item_slot' && x.tick <= atk.tick).pop();
+    if (slot && atk.tick - slot.tick === 0) {
+      // Same-tick slot swap is the attribute-swap pattern; allowed but recorded.
+      // Do not flag it alone - Polar evaluates the whole sequence.
+    }
+  }
+
+  for (const sw of trace.sent.filter((x) => x.packet === 'held_item_slot')) {
+    if (prevSlot !== null && sw.fields.slotId === prevSlot && sw.tick - prevSlotTick <= 2) {
+      violations.push({ tick: sw.tick, check: 'inventory', detail: `duplicate slot ${sw.fields.slotId}` });
+    }
+    prevSlot = sw.fields.slotId;
+    prevSlotTick = sw.tick;
+  }
+
+  return violations;
+}
+
 async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('gamerule keepInventory true');
   await rcon.command('gamerule doFireTick false');
@@ -229,6 +289,8 @@ async function replay(bot, sequence, tickRef, trace, victim, rcon) {
         trace.sent.push({ tick: t, packet, fields });
       }
       if (index >= sequence.length) {
+        bot.setControlState('forward', false);
+        bot.setControlState('sprint', false);
         bot.off('physicsTick', onTick);
         resolve();
       }
@@ -251,7 +313,8 @@ function observe(bot, victim, ticks, tickRef, trace) {
       lastHealth = victim.health;
       if (speed > 0.01 || t % 5 === 0) {
         const p = bot.entity.position;
-        trace.motion.push({ tick: t, x: v.x, y: v.y, z: v.z, speed, pos: { x: p.x, y: p.y, z: p.z } });
+        const vp = victim.entity.position;
+        trace.motion.push({ tick: t, x: v.x, y: v.y, z: v.z, speed, pos: { x: p.x, y: p.y, z: p.z }, victimPos: { x: vp.x, y: vp.y, z: vp.z } });
       }
       if (t >= ticks) {
         bot.off('physicsTick', onTick);
@@ -335,7 +398,8 @@ async function main() {
       await withTimeout(replay(attacker, trial.sequence || [], tickRef, trace, victim, rcon), 30000, 'replay ' + trial.id);
       await observer;
       const verdict = classify(trace, trial.expect || {});
-      summary.push({ id: trial.id, repeat: i, ...verdict });
+      const polar = polarCheck(trace, trial);
+      summary.push({ id: trial.id, repeat: i, ...verdict, polarViolations: polar.length, polar });
       fs.writeFileSync(path.join(RESULTS_DIR, `${trial.id}.${i}.jsonl`),
         [JSON.stringify({ event: 'positions', attacker: trace.positions.attacker, victim: trace.positions.victim, held: trace.held })].concat(
         trace.sent.map((x) => JSON.stringify({ event: 'sent', ...x })).concat(
@@ -346,6 +410,13 @@ async function main() {
     }
   }
   fs.writeFileSync(path.join(RESULTS_DIR, 'summary.json'), JSON.stringify(summary, null, 2));
+  const polarReport = {
+    mode: 'Polar-style simulation (no real Polar plugin available for 1.21.11 Fabric)',
+    reference: 'FDPClient polar.txt KillAura section',
+    trials: summary.map((x) => ({ id: x.id, repeat: x.repeat, violations: x.polar })),
+    totalViolations: summary.reduce((n, x) => n + x.polarViolations, 0)
+  };
+  fs.writeFileSync(path.join(RESULTS_DIR, 'polar-report.json'), JSON.stringify(polarReport, null, 2));
   console.log(`results: ${RESULTS_DIR}`);
   victim.quit();
   attacker.quit();

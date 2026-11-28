@@ -96,10 +96,10 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await teleportVerified(rcon, 'victim', victimBot, 0, 4, -2);
   await rcon.command('effect give attacker minecraft:slow_falling 999 255 true');
   await rcon.command('effect give attacker minecraft:saturation 999 255 true');
-  await rcon.command('heal victim');
+  await rcon.command('data merge entity victim {Health:20}');
 
-  await rcon.command('item replace entity attacker hotbar.0 with minecraft:netherite_spear{Enchantments:[{id:"minecraft:lunge",lvl:3}]} 1');
-  await rcon.command('item replace entity attacker hotbar.1 with minecraft:mace{Enchantments:[{id:"minecraft:density",lvl:5}]} 1');
+  await rcon.command('item replace entity attacker hotbar.0 with minecraft:netherite_spear[minecraft:enchantments={levels:{"minecraft:lunge":3}}] 1');
+  await rcon.command('item replace entity attacker hotbar.1 with minecraft:mace[minecraft:enchantments={levels:{"minecraft:density":5}}] 1');
   await rcon.command('item replace entity attacker hotbar.2 with minecraft:wind_charge 8');
   await rcon.command('item replace entity attacker hotbar.3 with minecraft:air 1');
   await rcon.command('item replace entity victim hotbar.0 with minecraft:diamond_sword 1');

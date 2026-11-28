@@ -107,12 +107,12 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await teleportVerified(rcon, 'victim', victimBot, 0, 4, -2);
   await rcon.command('effect give attacker minecraft:slow_falling 999 255 true');
   await rcon.command('effect give attacker minecraft:saturation 999 255 true');
-  await rcon.command('data merge entity victim {Health:20}');
+  await rcon.command('effect give victim minecraft:instant_health 1 255 true');
 
   await rcon.command('clear attacker');
   await rcon.command('clear victim');
-  await rcon.command('give attacker minecraft:netherite_spear[minecraft:enchantments={levels:{"minecraft:lunge":3}}] 1');
-  await rcon.command('give attacker minecraft:mace[minecraft:enchantments={levels:{"minecraft:density":5}}] 1');
+  await rcon.command('give attacker minecraft:netherite_spear[minecraft:enchantments={"minecraft:lunge":3}] 1');
+  await rcon.command('give attacker minecraft:mace[minecraft:enchantments={"minecraft:density":5}] 1');
   await rcon.command('give attacker minecraft:wind_charge 8');
   await rcon.command('give victim minecraft:diamond_sword 1');
   await rcon.command('give victim minecraft:totem_of_undying 2');

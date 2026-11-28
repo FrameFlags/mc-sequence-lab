@@ -169,7 +169,7 @@ function rawClientCommand(bot, actionId) {
   bot._client.writeRaw(Buffer.concat([varintBytes(body.length), body]));
 }
 
-async function replay(bot, sequence, tickRef, trace, victim) {
+async function replay(bot, sequence, tickRef, trace, victim, rcon) {
   return new Promise((resolve) => {
     let index = 0;
     const start = tickRef.tick;
@@ -213,7 +213,9 @@ async function replay(bot, sequence, tickRef, trace, victim) {
           }
         }
 
-        if (packet === 'client_command') {
+        if (packet === 'server_command') {
+          rcon.command(String(fields.command)).catch((e) => trace.errors.push(String(e)));
+        } else if (packet === 'client_command') {
           try { rawClientCommand(bot, fields.actionId); } catch (e) { trace.errors.push(String(e)); }
         } else if (packet === 'equip') {
           const stack = bot.inventory.slots.find((it) => it && it.name === fields.item);
@@ -327,7 +329,7 @@ async function main() {
       });
       trace.positions.attacker = { ...attacker.entity.position };
       trace.positions.victim = { ...victim.entity.position };
-      await withTimeout(replay(attacker, trial.sequence || [], tickRef, trace, victim), 30000, 'replay ' + trial.id);
+      await withTimeout(replay(attacker, trial.sequence || [], tickRef, trace, victim, rcon), 30000, 'replay ' + trial.id);
       await withTimeout(observe(attacker, victim, trial.observeTicks || 40, tickRef, trace), 30000, 'observe ' + trial.id);
       const verdict = classify(trace, trial.expect || {});
       summary.push({ id: trial.id, repeat: i, ...verdict });

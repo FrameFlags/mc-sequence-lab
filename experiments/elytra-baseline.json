@@ -1,15 +1,15 @@
 [
   {
-    "id": "elytra-chest-slam",
+    "id": "elytra-clear-chest-slam",
     "repeat": 3,
-    "observeTicks": 70,
+    "observeTicks": 60,
     "sequence": [
       { "tick": 0, "packet": "client_command", "fields": { "actionId": 7 } },
       { "tick": 0, "packet": "held_item_slot", "fields": { "slotId": 5 } },
       { "tick": 0, "packet": "look", "fields": { "aim": true } },
       { "tick": 1, "packet": "use_item", "fields": {} },
       { "tick": 5, "packet": "use_item", "fields": {} },
-      { "tick": 12, "packet": "equip", "fields": { "item": "diamond_chestplate", "destination": "torso" } },
+      { "tick": 12, "packet": "server_command", "fields": { "command": "item replace entity attacker armor.chest with minecraft:air" } },
       { "tick": 14, "packet": "held_item_slot", "fields": { "slotId": 1 } },
       { "tick": 20, "packet": "look", "fields": { "aim": true } },
       { "tick": 20, "packet": "attack", "fields": {} },

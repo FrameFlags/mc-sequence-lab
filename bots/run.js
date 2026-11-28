@@ -63,6 +63,11 @@ function rconConnect() {
         return new Promise((res) => {
           const packetId = send(3, cmd);
           pending.set(packetId, res);
+          // Vanilla sometimes coalesces/drops the empty ACK. The command is
+          // already sent; never let the missing ACK stall the experiment.
+          setTimeout(() => {
+            if (pending.has(packetId)) { pending.delete(packetId); res(''); }
+          }, 3000);
         });
       },
       close() { socket.end(); }
@@ -222,10 +227,12 @@ async function main() {
 
   let rcon = null;
   for (let attempt = 0; attempt < 20 && !rcon; attempt++) {
-    try { rcon = await rconConnect(); } catch (e) { await sleep(1000); }
+    try { rcon = await withTimeout(rconConnect(), 10000, 'rcon connect'); } catch (e) { console.log('rcon retry', attempt + 1, e.message); await sleep(1000); }
   }
   if (!rcon) throw new Error('RCON unavailable after 20 attempts');
+  console.log('rcon connected');
   await rcon.command('say sequence lab connected');
+  console.log('rcon command ok');
   const victim = await connectBot('victim');
   const attacker = await connectBot('attacker');
   const tickRef = { tick: 0 };

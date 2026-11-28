@@ -143,7 +143,14 @@ async function replay(bot, sequence, tickRef, trace, victim) {
           });
           delete fields.aim;
         }
-        if (packet === 'attack' || packet === 'stab') {
+        if (packet === 'stab') {
+          packet = 'block_dig';
+          fields.status = 7;
+          fields.location = fields.location || { x: 0, y: 0, z: 0 };
+          fields.face = fields.face === undefined ? 0 : fields.face;
+          fields.sequence = fields.sequence === undefined ? useSequence++ : fields.sequence;
+        }
+        if (packet === 'attack') {
           packet = 'use_entity';
           if (fields.target === undefined) fields.target = victim.entity.id;
           if (fields.mouse === undefined) fields.mouse = 1;

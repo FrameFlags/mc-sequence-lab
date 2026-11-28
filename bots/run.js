@@ -212,7 +212,11 @@ async function main() {
   const only = onlyArg ? onlyArg.split('=')[1] : null;
   fs.mkdirSync(RESULTS_DIR, { recursive: true });
 
-  const rcon = await rconConnect();
+  let rcon = null;
+  for (let attempt = 0; attempt < 20 && !rcon; attempt++) {
+    try { rcon = await rconConnect(); } catch (e) { await sleep(1000); }
+  }
+  if (!rcon) throw new Error('RCON unavailable after 20 attempts');
   await rcon.command('say sequence lab connected');
   const victim = await connectBot('victim');
   const attacker = await connectBot('attacker');

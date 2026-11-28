@@ -26,7 +26,9 @@ jobs:
         run: bash server/setup.sh
       - name: Start server
         run: |
-          java -Xmx2G -jar server/server.jar nogui > server.log 2>&1 &
+          cd server
+          java -Xmx2G -jar server.jar nogui > ../server.log 2>&1 &
+          cd ..
           echo $! > server.pid
           for i in $(seq 1 60); do
             if grep -q 'Done (' server.log; then break; fi

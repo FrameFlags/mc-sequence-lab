@@ -92,6 +92,18 @@ async function equipSlot(bot, name, slot) {
   throw new Error('could not equip ' + name + ' into slot ' + slot);
 }
 
+async function equipEnchantedMace(bot, enchant, slot) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const from = bot.inventory.slots.findIndex((s) => s && s.name === 'mace'
+      && Array.isArray(s.enchantments) && s.enchantments.some((e) => e.name === enchant));
+    if (from >= 0) {
+      try { await bot.moveSlotItem(from, 36 + slot); return; } catch (e) { /* retry */ }
+    }
+    await sleep(150);
+  }
+  throw new Error('could not equip mace with ' + enchant);
+}
+
 async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('gamerule keepInventory true');
   await rcon.command('gamerule doFireTick false');
@@ -119,9 +131,9 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('give victim minecraft:totem_of_undying 2');
   await sleep(400);
   await equipSlot(attackerBot, 'netherite_spear', 0);
-  await equipSlot(attackerBot, 'mace', 1);
+  await equipEnchantedMace(attackerBot, 'minecraft:density', 1);
   await equipSlot(attackerBot, 'wind_charge', 2);
-  await equipSlot(attackerBot, 'mace', 4);
+  await equipEnchantedMace(attackerBot, 'minecraft:breach', 4);
 }
 
 async function replay(bot, sequence, tickRef, trace, victim) {
@@ -266,7 +278,10 @@ async function main() {
       await withTimeout(setupWorld(rcon, trial, attacker, victim), 120000, 'setup ' + trial.id);
       await sleep(400);
       const trace = { id: trial.id, repeat: i, file: trial.file, sent: [], damage: [], motion: [], errors: [], positions: {} };
-      trace.held = [0,1,2,3,4,5,6,7,8].map((i) => attacker.inventory.slots[36 + i]?.name || 'empty');
+      trace.held = [0,1,2,3,4,5,6,7,8].map((i) => {
+        const s = attacker.inventory.slots[36 + i];
+        return s ? s.name + (s.enchantments || []).map((e) => ':' + e.name).join('') : 'empty';
+      });
       trace.positions.attacker = { ...attacker.entity.position };
       trace.positions.victim = { ...victim.entity.position };
       await withTimeout(replay(attacker, trial.sequence || [], tickRef, trace, victim), 30000, 'replay ' + trial.id);

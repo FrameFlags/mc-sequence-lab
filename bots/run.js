@@ -17,7 +17,11 @@ const Rcon = require('rcon');
 
 async function rconConnect() {
   const client = new Rcon(HOST, RCON_PORT, RCON_PASSWORD);
-  await client.connect();
+  await new Promise((resolve, reject) => {
+    client.once('auth', resolve);
+    client.once('error', reject);
+    client.connect();
+  });
   return {
     command: (cmd) => new Promise((res) => {
       try {

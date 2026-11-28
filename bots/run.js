@@ -136,9 +136,8 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('give victim minecraft:totem_of_undying 2');
   await sleep(400);
   await equipSlot(attackerBot, 'netherite_spear', 0);
-  await equipEnchantedMace(attackerBot, 'density', 1);
   await equipSlot(attackerBot, 'wind_charge', 2);
-  await equipEnchantedMace(attackerBot, 'breach', 4);
+  await equipMacesByOrder(attackerBot, 1, 4);
 }
 
 async function replay(bot, sequence, tickRef, trace, victim) {

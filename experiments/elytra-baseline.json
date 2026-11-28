@@ -1,0 +1,39 @@
+[
+  {
+    "id": "elytra-chest-slam",
+    "repeat": 3,
+    "observeTicks": 70,
+    "sequence": [
+      { "tick": 0, "packet": "client_command", "fields": { "actionId": 7 } },
+      { "tick": 0, "packet": "held_item_slot", "fields": { "slotId": 5 } },
+      { "tick": 0, "packet": "look", "fields": { "aim": true } },
+      { "tick": 1, "packet": "use_item", "fields": {} },
+      { "tick": 5, "packet": "use_item", "fields": {} },
+      { "tick": 12, "packet": "equip", "fields": { "item": "chestplate", "destination": "torso" } },
+      { "tick": 14, "packet": "held_item_slot", "fields": { "slotId": 1 } },
+      { "tick": 20, "packet": "look", "fields": { "aim": true } },
+      { "tick": 20, "packet": "attack", "fields": {} },
+      { "tick": 22, "packet": "attack", "fields": {} },
+      { "tick": 24, "packet": "attack", "fields": {} },
+      { "tick": 26, "packet": "attack", "fields": {} },
+      { "tick": 28, "packet": "attack", "fields": {} },
+      { "tick": 30, "packet": "attack", "fields": {} }
+    ],
+    "expect": { "damageEventsAtLeast": 1 }
+  },
+  {
+    "id": "elytra-glide-only-attack",
+    "repeat": 1,
+    "observeTicks": 40,
+    "sequence": [
+      { "tick": 0, "packet": "client_command", "fields": { "actionId": 7 } },
+      { "tick": 0, "packet": "held_item_slot", "fields": { "slotId": 5 } },
+      { "tick": 1, "packet": "use_item", "fields": {} },
+      { "tick": 5, "packet": "look", "fields": { "aim": true } },
+      { "tick": 6, "packet": "held_item_slot", "fields": { "slotId": 1 } },
+      { "tick": 6, "packet": "attack", "fields": {} },
+      { "tick": 8, "packet": "attack", "fields": {} }
+    ],
+    "expect": { "damageEventsAtLeast": 0 }
+  }
+]

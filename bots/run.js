@@ -120,9 +120,10 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
 
   await rcon.command('say SETUP-START');
   await rcon.command('fill -10 3 -10 10 3 10 minecraft:stone');
-  await teleportVerified(rcon, 'attacker', attackerBot, 0, 6, 0);
+  const elytra = !!(trial && trial.id.includes('elytra'));
+  await teleportVerified(rcon, 'attacker', attackerBot, 0, elytra ? 30 : 6, 0);
   await teleportVerified(rcon, 'victim', victimBot, 0, 4, -2);
-  await rcon.command('effect give attacker minecraft:slow_falling 999 255 true');
+  if (!elytra) await rcon.command('effect give attacker minecraft:slow_falling 999 255 true');
   await rcon.command('effect give attacker minecraft:saturation 999 255 true');
   await rcon.command('effect give victim minecraft:instant_health 1 255 true');
 
@@ -132,12 +133,38 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('give attacker minecraft:mace[minecraft:enchantments={"minecraft:density":5}] 1');
   await rcon.command('give attacker minecraft:mace[minecraft:enchantments={"minecraft:breach":4}] 1');
   await rcon.command('give attacker minecraft:wind_charge 8');
+  if (elytra) {
+    await rcon.command('give attacker minecraft:elytra 1');
+    await rcon.command('give attacker minecraft:chestplate 1');
+    await rcon.command('give attacker minecraft:firework_rocket 16');
+  }
   await rcon.command('give victim minecraft:diamond_sword 1');
   await rcon.command('give victim minecraft:totem_of_undying 2');
   await sleep(400);
   await equipSlot(attackerBot, 'netherite_spear', 0);
   await equipSlot(attackerBot, 'wind_charge', 2);
   await equipMacesByOrder(attackerBot, 1, 4);
+  if (elytra) {
+    await attackerBot.equip('elytra', 'torso');
+    await equipSlot(attackerBot, 'firework_rocket', 5);
+  }
+}
+
+function varintBytes(value) {
+  const out = [];
+  let v = value >>> 0;
+  do {
+    let b = v & 0x7f;
+    v >>>= 7;
+    if (v !== 0) b |= 0x80;
+    out.push(b);
+  } while (v !== 0);
+  return Buffer.from(out);
+}
+
+function rawClientCommand(bot, actionId) {
+  const body = Buffer.concat([varintBytes(0x0b), varintBytes(actionId)]);
+  bot._client.writeRaw(Buffer.concat([varintBytes(body.length), body]));
 }
 
 async function replay(bot, sequence, tickRef, trace, victim) {
@@ -184,7 +211,11 @@ async function replay(bot, sequence, tickRef, trace, victim) {
           }
         }
 
-        if (packet !== 'wait') {
+        if (packet === 'client_command') {
+          try { rawClientCommand(bot, fields.actionId); } catch (e) { trace.errors.push(String(e)); }
+        } else if (packet === 'equip') {
+          bot.equip(fields.item, fields.destination).catch((e) => trace.errors.push(String(e)));
+        } else if (packet !== 'wait') {
           try { bot._client.write(packet, fields); } catch (e) {
             trace.errors.push(String(e));
           }

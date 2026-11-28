@@ -74,13 +74,21 @@ function rconConnect() {
 
 function connectBot(username) {
   const bot = mineflayer.createBot({ host: HOST, port: PORT, version: VERSION, username, auth: 'offline' });
-  return new Promise((resolve, reject) => {
+  return withTimeout(new Promise((resolve, reject) => {
     bot.once('spawn', () => resolve(bot));
     bot.once('error', reject);
-  });
+    bot.once('end', () => reject(new Error(username + ' disconnected before spawn')));
+  }), 60000, 'connect ' + username);
 }
 
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+
+function withTimeout(promise, ms, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout: ' + label)), ms))
+  ]);
+}
 
 function lookFields(from, to) {
   const dx = to.entity.position.x - from.entity.position.x;
@@ -223,6 +231,7 @@ async function main() {
   const tickRef = { tick: 0 };
   attacker.on('physicsTick', () => { tickRef.tick++; });
 
+  console.log('bots connected');
   await setupWorld(rcon);
   await sleep(1000);
 
@@ -231,11 +240,12 @@ async function main() {
   for (const trial of trials) {
     const repeat = trial.repeat || 1;
     for (let i = 0; i < repeat; i++) {
-      await setupWorld(rcon, trial);
+      console.log('trial', trial.id, i);
+      await withTimeout(setupWorld(rcon, trial), 30000, 'setup ' + trial.id);
       await sleep(400);
       const trace = { id: trial.id, repeat: i, file: trial.file, sent: [], damage: [], motion: [], errors: [] };
-      await replay(attacker, trial.sequence || [], tickRef, trace, victim);
-      await observe(attacker, victim, trial.observeTicks || 40, tickRef, trace);
+      await withTimeout(replay(attacker, trial.sequence || [], tickRef, trace, victim), 30000, 'replay ' + trial.id);
+      await withTimeout(observe(attacker, victim, trial.observeTicks || 40, tickRef, trace), 30000, 'observe ' + trial.id);
       const verdict = classify(trace, trial.expect || {});
       summary.push({ id: trial.id, repeat: i, ...verdict });
       fs.writeFileSync(path.join(RESULTS_DIR, `${trial.id}.${i}.jsonl`),
@@ -253,4 +263,5 @@ async function main() {
   rcon.close();
 }
 
+setTimeout(() => { console.error('global timeout'); process.exit(2); }, 600000).unref();
 main().catch((e) => { console.error(e); process.exit(1); });

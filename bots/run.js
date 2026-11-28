@@ -101,6 +101,8 @@ async function equipEnchantedMace(bot, enchant, slot) {
     }
     await sleep(150);
   }
+  const maces = bot.inventory.slots.map((it, i) => ({ i, name: it && it.name, enchantments: it && it.enchantments })).filter((x) => x.name === 'mace');
+  console.log('mace debug', JSON.stringify(maces));
   throw new Error('could not equip mace with ' + enchant);
 }
 

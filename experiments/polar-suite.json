@@ -128,7 +128,7 @@
     }
   },
   {
-    "id": "polar-elytra-density",
+    "id": "elytra-chestplate-range-gated",
     "repeat": 2,
     "observeTicks": 140,
     "sequence": [

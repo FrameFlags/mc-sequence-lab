@@ -193,89 +193,361 @@
         }
       },
       {
-        "tick": 60,
-        "packet": "attack",
-        "fields": {}
+        "tick": 40,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
-        "tick": 63,
-        "packet": "attack",
-        "fields": {}
+        "tick": 42,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 44,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 46,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 48,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 50,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 52,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 54,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 56,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 58,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 60,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 62,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 64,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
         "tick": 66,
-        "packet": "attack",
-        "fields": {}
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
-        "tick": 69,
-        "packet": "attack",
-        "fields": {}
+        "tick": 68,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 70,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
         "tick": 72,
-        "packet": "attack",
-        "fields": {}
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
-        "tick": 75,
-        "packet": "attack",
-        "fields": {}
+        "tick": 74,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 76,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
         "tick": 78,
-        "packet": "attack",
-        "fields": {}
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
-        "tick": 81,
-        "packet": "attack",
-        "fields": {}
+        "tick": 80,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 82,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
         "tick": 84,
-        "packet": "attack",
-        "fields": {}
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
-        "tick": 87,
-        "packet": "attack",
-        "fields": {}
+        "tick": 86,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 88,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
         "tick": 90,
-        "packet": "attack",
-        "fields": {}
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
-        "tick": 93,
-        "packet": "attack",
-        "fields": {}
+        "tick": 92,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 94,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
         "tick": 96,
-        "packet": "attack",
-        "fields": {}
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
-        "tick": 99,
-        "packet": "attack",
-        "fields": {}
+        "tick": 98,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 100,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
         "tick": 102,
-        "packet": "attack",
-        "fields": {}
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
-        "tick": 105,
-        "packet": "attack",
-        "fields": {}
+        "tick": 104,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 106,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       },
       {
         "tick": 108,
-        "packet": "attack",
-        "fields": {}
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 110,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 112,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 114,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 116,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 118,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 120,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 122,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 124,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 126,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 128,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 130,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 132,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 134,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 136,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 138,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
+      },
+      {
+        "tick": 140,
+        "packet": "attack-if-near",
+        "fields": {
+          "maxDistance": 3.2
+        }
       }
     ],
     "expect": {

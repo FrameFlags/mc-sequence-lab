@@ -252,7 +252,15 @@ async function replay(bot, sequence, tickRef, trace, victim, rcon) {
           fields.face = fields.face === undefined ? 0 : fields.face;
           fields.sequence = fields.sequence === undefined ? useSequence++ : fields.sequence;
         }
-        if (packet === 'attack') {
+        if (packet === 'attack-if-near') {
+          const d = bot.entity.position.distanceTo(victim.entity.position);
+          if (d <= (fields.maxDistance || 3.2)) {
+            bot._client.write('use_entity', {
+              target: victim.entity.id, mouse: 1, hand: 0, sneaking: false,
+            });
+            trace.sent.push({ tick: t, packet: 'use_entity', fields: { target: victim.entity.id, mouse: 1, hand: 0 } });
+          }
+        } else if (packet === 'attack') {
           packet = 'use_entity';
           if (fields.target === undefined) fields.target = victim.entity.id;
           if (fields.mouse === undefined) fields.mouse = 1;

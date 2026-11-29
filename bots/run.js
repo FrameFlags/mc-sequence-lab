@@ -193,8 +193,13 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await rcon.command('clear attacker');
   await rcon.command('clear victim');
   await rcon.command('give attacker minecraft:netherite_spear[minecraft:enchantments={"minecraft:lunge":3}] 1');
-  await rcon.command('give attacker minecraft:mace[minecraft:enchantments={"minecraft:density":5}] 1');
-  await rcon.command('give attacker minecraft:mace[minecraft:enchantments={"minecraft:breach":4}] 1');
+  const windburst = !!(trial && trial.id.includes('windburst'));
+  if (windburst) {
+    await rcon.command('give attacker minecraft:mace[minecraft:enchantments={"minecraft:density":5,"minecraft:wind_burst":3}] 1');
+  } else {
+    await rcon.command('give attacker minecraft:mace[minecraft:enchantments={"minecraft:density":5}] 1');
+    await rcon.command('give attacker minecraft:mace[minecraft:enchantments={"minecraft:breach":4}] 1');
+  }
   await rcon.command('give attacker minecraft:wind_charge 8');
   if (elytra) {
     await rcon.command('give attacker minecraft:elytra 1');
@@ -206,7 +211,8 @@ async function setupWorld(rcon, trial, attackerBot, victimBot) {
   await sleep(400);
   await equipSlot(attackerBot, 'netherite_spear', 0);
   await equipSlot(attackerBot, 'wind_charge', 2);
-  await equipMacesByOrder(attackerBot, 1, 4);
+  if (windburst) await equipSlot(attackerBot, 'mace', 3);
+  else await equipMacesByOrder(attackerBot, 1, 4);
   if (elytra) {
     const elytraStack = attackerBot.inventory.slots.find((it) => it && it.name === 'elytra');
     if (!elytraStack) throw new Error('elytra not in inventory');

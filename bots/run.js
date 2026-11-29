@@ -274,6 +274,7 @@ async function replay(bot, sequence, tickRef, trace, victim, rcon) {
             });
             trace.sent.push({ tick: t, packet: 'use_entity', fields: { target: victim.entity.id, mouse: 1, hand: 0 } });
           }
+          packet = 'wait';
         } else if (packet === 'attack') {
           packet = 'use_entity';
           if (fields.target === undefined) fields.target = victim.entity.id;

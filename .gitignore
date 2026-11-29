@@ -8,3 +8,12 @@ server/logs/
 results/*
 !results/.gitkeep
 .env
+
+# Local Grim AC test server binaries and generated world
+grim-test/*.jar
+grim-test/plugins/*.jar
+grim-test/world/
+grim-test/logs/
+grim-test/server.log
+grim-test/cache/
+grim-test/crash-reports/

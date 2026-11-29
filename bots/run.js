@@ -46,6 +46,14 @@ function consoleClient(server) {
 
 function connectBot(username) {
   const bot = mineflayer.createBot({ host: HOST, port: PORT, version: VERSION, username, auth: 'offline' });
+  const origWrite = bot._client.write.bind(bot._client);
+  bot._client.write = (name, ...args) => {
+    if (String(name).includes('teleport')) {
+      console.log('SUPPRESSED-TELEPORT-WRITE', name, JSON.stringify(args));
+      return;
+    }
+    return origWrite(name, ...args);
+  };
   return withTimeout(new Promise((resolve, reject) => {
     bot.once('spawn', () => resolve(bot));
     bot.once('error', reject);
@@ -73,9 +81,7 @@ function lookFields(from, to) {
 
 async function teleportVerified(rcon, name, bot, x, y, z) {
   for (let attempt = 0; attempt < 6; attempt++) {
-    // data merge moves the entity without sending a teleport-confirmation packet,
-    // which mineflayer 4.39 serializes incorrectly on 1.21.11.
-    await rcon.command(`execute as ${name} run data merge entity @s {Pos:[${x}.0d,${y}.0d,${z}.0d],Motion:[0.0d,0.0d,0.0d],OnGround:0b}`);
+    await rcon.command(`execute as ${name} run tp @s ${x} ${y} ${z}`);
     await sleep(350);
     const p = bot.entity.position;
     if (Math.abs(p.x - x) < 3 && Math.abs(p.y - y) < 4 && Math.abs(p.z - z) < 3) return;

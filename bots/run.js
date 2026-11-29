@@ -73,7 +73,9 @@ function lookFields(from, to) {
 
 async function teleportVerified(rcon, name, bot, x, y, z) {
   for (let attempt = 0; attempt < 6; attempt++) {
-    await rcon.command(`execute as ${name} run tp @s ${x} ${y} ${z}`);
+    // data merge moves the entity without sending a teleport-confirmation packet,
+    // which mineflayer 4.39 serializes incorrectly on 1.21.11.
+    await rcon.command(`execute as ${name} run data merge entity @s {Pos:[${x}.0d,${y}.0d,${z}.0d],Motion:[0.0d,0.0d,0.0d],OnGround:0b}`);
     await sleep(350);
     const p = bot.entity.position;
     if (Math.abs(p.x - x) < 3 && Math.abs(p.y - y) < 4 && Math.abs(p.z - z) < 3) return;
